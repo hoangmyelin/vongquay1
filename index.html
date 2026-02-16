@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Vòng Quay May Mắn</title>
+<style>
+body{
+margin:0;
+text-align:center;
+font-family:Arial;
+background:linear-gradient(to bottom,#990000,#ffcc00);
+color:white;
+overflow:hidden;
+}
+
+h1{
+margin-top:20px;
+font-size:28px;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.wheel-container{
+position:relative;
+width:320px;
+height:320px;
+margin:20px auto;
+}
+
+canvas{
+border-radius:50%;
+border:10px solid white;
+transition:transform 5s cubic-bezier(.17,.67,.83,.67);
+}
+
+.pointer{
+position:absolute;
+top:-20px;
+left:50%;
+transform:translateX(-50%);
+font-size:35px;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;
+border-radius:8px;
+background:red;
+color:white;
+margin:8px;
+}
+
+#result{
+font-size:24px;
+margin-top:15px;
+font-weight:bold;
+}
+
+.admin{
+position:fixed;
+bottom:10px;
+right:10px;
+font-size:12px;
+opacity:0.6;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎉 VÒNG QUAY MAY MẮN 🎉</h1>
+<div class="logo">VINFAST EVENT</div>
+
+<div class="wheel-container">
+<div class="pointer">🔻</div>
+<canvas id="wheel" width="320" height="320"></canvas>
+</div>
+
+<button onclick="spin()">QUAY NGAY</button>
+<button onclick="adminReset()">RESET (ADMIN)</button>
+
+<div id="result"></div>
+<div class="admin">Quản lý</div>
+
+<audio id="sound" src="https://assets.mixkit.co/sfx/preview/mixkit-slot-machine-wheel-1934.mp3"></audio>
+
+<script>
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+
+const prizes=["100k","200k","500k","Xe VeroX"];
+const colors=["#ff4d4d","#ff9900","#ffd11a","#ff6666"];
+const arc=2*Math.PI/prizes.length;
+
+for(let i=0;i<prizes.length;i++){
+ctx.beginPath();
+ctx.fillStyle=colors[i];
+ctx.moveTo(160,160);
+ctx.arc(160,160,160,i*arc,(i+1)*arc);
+ctx.fill();
+ctx.save();
+ctx.translate(160,160);
+ctx.rotate(i*arc+arc/2);
+ctx.fillStyle="white";
+ctx.font="18px Arial";
+ctx.fillText(prizes[i],70,5);
+ctx.restore();
+}
+
+let deg=0;
+let spun=false;
+
+function spin(){
+if(spun){
+alert("Mỗi khách chỉ được quay 1 lần!");
+return;
+}
+spun=true;
+
+document.getElementById("sound").play();
+
+let resultIndex=Math.random()<0.7?0:1; // 70% 100k, 30% 200k
+
+let stopAngle=360*6+(360/prizes.length)*resultIndex;
+deg+=stopAngle;
+canvas.style.transform="rotate("+deg+"deg)";
+
+setTimeout(()=>{
+document.getElementById("result").innerHTML=
+"🎊 CHÚC MỪNG! BẠN TRÚNG "+prizes[resultIndex];
+},5000);
+}
+
+function adminReset(){
+let pass=prompt("Nhập mật khẩu quản lý:");
+if(pass==="1234"){
+spun=false;
+deg=0;
+canvas.style.transform="rotate(0deg)";
+document.getElementById("result").innerHTML="";
+}else{
+alert("Sai mật khẩu!");
+}
+}
+</script>
+
+</body>
+</html>
